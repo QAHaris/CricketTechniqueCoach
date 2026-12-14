@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Helps cricket coaches and players analyze batting technique with video overlays, phase-based metrics, coach-vetted drills, and reliable progress tracking.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
