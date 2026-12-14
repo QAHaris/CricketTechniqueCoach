@@ -92,12 +92,210 @@ function PlayerIllustration() {
   );
 }
 
+const players = [
+  { name: "Ahmed Raza", initials: "AR", age: "U16", hand: "Right hand", sessions: 18, score: 72, delta: 6, color: "blue" },
+  { name: "Zain Malik", initials: "ZM", age: "U19", hand: "Left hand", sessions: 24, score: 81, delta: 3, color: "mint" },
+  { name: "Saad Ali", initials: "SA", age: "U14", hand: "Right hand", sessions: 11, score: 64, delta: 8, color: "orange" },
+  { name: "Hamza Khan", initials: "HK", age: "Senior", hand: "Right hand", sessions: 31, score: 86, delta: 2, color: "violet" },
+  { name: "Bilal Ahmed", initials: "BA", age: "U16", hand: "Left hand", sessions: 9, score: 69, delta: 5, color: "rose" },
+  { name: "Omar Farooq", initials: "OF", age: "U14", hand: "Right hand", sessions: 7, score: 61, delta: 4, color: "sand" },
+];
+
+const sessionRows = [
+  { player: "Ahmed Raza", initials: "AR", shot: "Cover drive", date: "14 Mar 2025", quality: "Passed", score: 72, status: "Complete", color: "blue" },
+  { player: "Zain Malik", initials: "ZM", shot: "Pull shot", date: "13 Mar 2025", quality: "Passed", score: 84, status: "Complete", color: "mint" },
+  { player: "Saad Ali", initials: "SA", shot: "Front-foot defence", date: "12 Mar 2025", quality: "Warning", score: 64, status: "Review", color: "orange" },
+  { player: "Hamza Khan", initials: "HK", shot: "Straight drive", date: "11 Mar 2025", quality: "Passed", score: 88, status: "Complete", color: "violet" },
+  { player: "Bilal Ahmed", initials: "BA", shot: "Square cut", date: "10 Mar 2025", quality: "Passed", score: 69, status: "Complete", color: "rose" },
+  { player: "Omar Farooq", initials: "OF", shot: "Back-foot defence", date: "9 Mar 2025", quality: "Warning", score: 61, status: "Review", color: "sand" },
+];
+
+function MiniTrend({ values, good = true }: { values: number[]; good?: boolean }) {
+  const points = values.map((v, i) => `${(i / (values.length - 1)) * 100},${42 - v * .34}`).join(" ");
+  return <svg className="mini-trend" viewBox="0 0 100 48" preserveAspectRatio="none"><polyline points={points} fill="none" stroke={good ? "#7d9d16" : "#df756b"} strokeWidth="2.4" vectorEffect="non-scaling-stroke" /></svg>;
+}
+
+function DashboardPage({ openSession, openPlayer, notify }: { openSession: () => void; openPlayer: () => void; notify: (s: string) => void }) {
+  return (
+    <div className="prototype-page">
+      <div className="welcome-row">
+        <div><span className="page-kicker">MONDAY, 17 MARCH</span><h1>Good morning, Coach Kamran</h1><p>Here’s what’s happening across Northside Academy today.</p></div>
+        <button className="primary-action" onClick={() => notify("New session ready to record")}><Icon name="plus" size={17} /> Start new analysis</button>
+      </div>
+      <div className="stat-grid">
+        <article><span>ACTIVE PLAYERS</span><div><strong>24</strong><i className="positive">+3 this month</i></div><div className="stat-icon"><Icon name="players" /></div></article>
+        <article><span>SESSIONS THIS WEEK</span><div><strong>18</strong><i className="positive">+12% vs last week</i></div><MiniTrend values={[20, 35, 29, 48, 41, 65, 70]} /></article>
+        <article><span>AVG. TECHNIQUE SCORE</span><div><strong>74.6</strong><i className="positive">+4.2 points</i></div><MiniTrend values={[35, 38, 42, 39, 52, 59, 68]} /></article>
+        <article><span>REPORTS TO REVIEW</span><div><strong>5</strong><i className="neutral">2 high priority</i></div><div className="stat-icon alert"><Icon name="reports" /></div></article>
+      </div>
+      <div className="dashboard-grid">
+        <section className="surface recent-sessions">
+          <div className="surface-head"><div><h2>Recent sessions</h2><p>Latest analysis from your players</p></div><button onClick={openSession}>View all <Icon name="chevron" size={14} /></button></div>
+          <div className="compact-table">
+            {sessionRows.slice(0, 4).map((s, index) => (
+              <button className="table-row" key={s.player} onClick={index === 0 ? openSession : () => notify(`${s.player}'s analysis opened`)}>
+                <span className={`person-avatar ${s.color}`}>{s.initials}</span><span className="row-person"><strong>{s.player}</strong><small>{s.shot} · {s.date}</small></span>
+                <span className="quality-pill"><i />{s.quality}</span><strong className="row-score">{s.score}<small>/100</small></strong><Icon name="chevron" size={15} />
+              </button>
+            ))}
+          </div>
+        </section>
+        <section className="surface attention-card">
+          <div className="surface-head"><div><h2>Needs attention</h2><p>Priorities across your squad</p></div><span className="count-badge">4</span></div>
+          <div className="attention-list">
+            <button onClick={openPlayer}><span className="severity high" /><div><strong>Head position at impact</strong><p>Ahmed Raza · 3 sessions flagged</p></div><Icon name="chevron" size={14} /></button>
+            <button onClick={() => notify("Saad’s priority opened")}><span className="severity medium" /><div><strong>Short front-foot stride</strong><p>Saad Ali · 2 sessions flagged</p></div><Icon name="chevron" size={14} /></button>
+            <button onClick={() => notify("Bilal’s priority opened")}><span className="severity medium" /><div><strong>Backlift alignment</strong><p>Bilal Ahmed · New observation</p></div><Icon name="chevron" size={14} /></button>
+          </div>
+          <div className="coach-tip"><Icon name="info" size={16} /><p><strong>Coach tip</strong>Three players share a stride-length issue. Consider a group marker-drill session.</p></div>
+        </section>
+      </div>
+      <div className="dashboard-grid lower">
+        <section className="surface squad-progress">
+          <div className="surface-head"><div><h2>Squad progress</h2><p>Average technique score · Last 8 weeks</p></div><select aria-label="Squad filter"><option>All players</option><option>U14</option><option>U16</option></select></div>
+          <div className="chart-wrap">
+            <div className="chart-y"><span>90</span><span>80</span><span>70</span><span>60</span></div>
+            <svg viewBox="0 0 600 150" preserveAspectRatio="none"><defs><linearGradient id="dashArea" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#b9d93b" stopOpacity=".28" /><stop offset="1" stopColor="#b9d93b" stopOpacity="0" /></linearGradient></defs><g stroke="#e9ece9" strokeWidth="1"><path d="M0 15H600M0 55H600M0 95H600M0 135H600" /></g><path d="M0 126 C70 117 85 121 145 100 S235 102 290 74 S390 73 445 48 S535 45 600 22 V150H0Z" fill="url(#dashArea)" /><path d="M0 126 C70 117 85 121 145 100 S235 102 290 74 S390 73 445 48 S535 45 600 22" fill="none" stroke="#8ca91f" strokeWidth="3" vectorEffect="non-scaling-stroke" /><circle cx="600" cy="22" r="5" fill="#d8ff3e" stroke="#173d33" strokeWidth="3" /></svg>
+            <div className="chart-x"><span>27 Jan</span><span>10 Feb</span><span>24 Feb</span><span>10 Mar</span><span>17 Mar</span></div>
+          </div>
+        </section>
+        <section className="surface capture-summary">
+          <div className="surface-head"><div><h2>Capture quality</h2><p>Last 30 sessions</p></div></div>
+          <div className="donut-row"><div className="donut"><span>87%<small>passed</small></span></div><div className="donut-legend"><p><i className="pass" />Passed <strong>26</strong></p><p><i className="warn" />Warning <strong>3</strong></p><p><i className="reject" />Rejected <strong>1</strong></p></div></div>
+          <button onClick={() => notify("Capture protocol opened")}>View capture protocol <Icon name="chevron" size={14} /></button>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function PlayersPage({ openPlayer, notify }: { openPlayer: () => void; notify: (s: string) => void }) {
+  const [filter, setFilter] = useState("All players");
+  return (
+    <div className="prototype-page">
+      <div className="list-heading"><div><span className="page-kicker">ACADEMY ROSTER</span><h1>Players</h1><p>Manage players, monitor development, and review their latest work.</p></div><button className="primary-action" onClick={() => notify("Player invitation link copied")}><Icon name="plus" size={17} /> Add player</button></div>
+      <div className="toolbar">
+        <label><Icon name="search" size={17} /><input placeholder="Search by player name" /></label>
+        <div className="filter-tabs">{["All players", "U14", "U16", "U19", "Senior"].map(x => <button className={filter === x ? "active" : ""} onClick={() => setFilter(x)} key={x}>{x}</button>)}</div>
+        <button className="filter-button">Recently active <span>⌄</span></button>
+      </div>
+      <div className="player-grid">
+        {players.filter(p => filter === "All players" || p.age === filter).map((p, index) => (
+          <article className="player-card" key={p.name} onClick={index === 0 ? openPlayer : () => notify(`${p.name}'s profile opened`)}>
+            <div className="player-card-top"><span className={`person-avatar large ${p.color}`}>{p.initials}</span><button aria-label="Player options">•••</button></div>
+            <h2>{p.name}</h2><p>{p.age} <i /> {p.hand}</p>
+            <div className="player-score"><div><span>LATEST SCORE</span><strong>{p.score}<small>/100</small></strong></div><div className="change positive"><Icon name="trend" size={14} />+{p.delta}</div></div>
+            <MiniTrend values={[30, 38, 34, 48, 51, 61, p.score]} />
+            <div className="player-card-foot"><span>{p.sessions} sessions</span><span>Active 2d ago</span></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SessionsPage({ openAnalysis, notify }: { openAnalysis: () => void; notify: (s: string) => void }) {
+  return (
+    <div className="prototype-page">
+      <div className="list-heading"><div><span className="page-kicker">VIDEO ANALYSIS</span><h1>Sessions</h1><p>Review uploads, capture quality, and completed technique analysis.</p></div><button className="primary-action" onClick={() => notify("New session ready to record")}><Icon name="plus" size={17} /> New session</button></div>
+      <div className="session-summary">
+        <div><span>ALL SESSIONS</span><strong>128</strong></div><div><span>THIS MONTH</span><strong>34</strong><small>+18%</small></div><div><span>PROCESSING</span><strong>2</strong><small className="processing-dot">In queue</small></div><div><span>CAPTURE PASS RATE</span><strong>89%</strong><small>+4%</small></div>
+      </div>
+      <section className="surface data-surface">
+        <div className="data-toolbar"><label><Icon name="search" size={16} /><input placeholder="Search sessions" /></label><div><button>Shot type ⌄</button><button>Date ⌄</button><button>Quality ⌄</button></div></div>
+        <div className="session-table-head"><span>PLAYER</span><span>SHOT TYPE</span><span>DATE</span><span>CAPTURE</span><span>SCORE</span><span>STATUS</span><span /></div>
+        {sessionRows.map((s, index) => (
+          <button className="session-data-row" key={s.player} onClick={index === 0 ? openAnalysis : () => notify(`${s.player}'s session opened`)}>
+            <span className="player-cell"><i className={`person-avatar ${s.color}`}>{s.initials}</i><strong>{s.player}</strong></span><span>{s.shot}</span><span>{s.date}</span>
+            <span className={`table-status ${s.quality.toLowerCase()}`}><i />{s.quality}</span><strong>{s.score}<small>/100</small></strong><span className={`review-status ${s.status.toLowerCase()}`}>{s.status}</span><Icon name="chevron" size={15} />
+          </button>
+        ))}
+        <div className="pagination"><span>Showing 1–6 of 128 sessions</span><div><button disabled>‹</button><button className="active">1</button><button>2</button><button>3</button><button>…</button><button>22</button><button>›</button></div></div>
+      </section>
+    </div>
+  );
+}
+
+function ReportsPage({ notify }: { notify: (s: string) => void }) {
+  const [tab, setTab] = useState("Ready to share");
+  return (
+    <div className="prototype-page">
+      <div className="list-heading"><div><span className="page-kicker">COACH REVIEW</span><h1>Reports</h1><p>Review coach-vetted insights before sharing them with players.</p></div><button className="secondary-action" onClick={() => notify("Report archive downloaded")}><Icon name="download" size={16} /> Export archive</button></div>
+      <div className="report-tabs">{["Ready to share", "Needs review", "Shared"].map((x, i) => <button key={x} className={tab === x ? "active" : ""} onClick={() => setTab(x)}>{x}<span>{[12,5,86][i]}</span></button>)}</div>
+      <div className="reports-layout">
+        <section className="report-list">
+          {sessionRows.slice(tab === "Shared" ? 1 : 0, tab === "Shared" ? 5 : 4).map((s, i) => (
+            <article className={i === 0 ? "selected" : ""} key={s.player}>
+              <span className={`person-avatar ${s.color}`}>{s.initials}</span><div><h3>{s.player}</h3><p>{s.shot} · {s.date}</p><span className="mini-issue">{i + 2} technique flags</span></div><strong>{s.score}<small>/100</small></strong><Icon name="chevron" size={16} />
+            </article>
+          ))}
+        </section>
+        <section className="report-preview surface">
+          <div className="report-preview-head"><div><span>REPORT PREVIEW</span><h2>Ahmed’s cover drive</h2><p>Session on 14 March 2025</p></div><div className="report-score"><strong>72</strong><span>TECHNIQUE<br />SCORE</span></div></div>
+          <div className="preview-frame"><div className="frame-ground" /><PlayerIllustration /><span>IMPACT · FRAME 168</span></div>
+          <div className="report-priorities"><span>TOP PRIORITIES</span><div><i>1</i><p><strong>Head position</strong>Keep your head inside the front knee at impact.</p></div><div><i>2</i><p><strong>Stride intent</strong>Add a little more intent to your front-foot movement.</p></div><div><i>3</i><p><strong>Maintain balance</strong>Hold your finishing shape for one extra second.</p></div></div>
+          <div className="report-actions"><button onClick={() => notify("Report marked for changes")}>Request changes</button><button onClick={() => notify("Report shared with Ahmed")}><Icon name="share" size={15} /> Approve & share</button></div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function PlayerDetail({ openAnalysis, back, notify }: { openAnalysis: () => void; back: () => void; notify: (s: string) => void }) {
+  return (
+    <div className="prototype-page">
+      <button className="back-link" onClick={back}>← Back to players</button>
+      <section className="player-profile surface">
+        <span className="person-avatar profile blue">AR</span><div className="profile-copy"><span>PLAYER PROFILE</span><h1>Ahmed Raza</h1><p>U16 · Right-handed batter · Joined Sep 2024</p></div>
+        <div className="profile-stats"><div><span>SESSIONS</span><strong>18</strong></div><div><span>LATEST SCORE</span><strong>72</strong></div><div><span>8-WEEK CHANGE</span><strong className="positive">+11</strong></div></div>
+        <button className="primary-action" onClick={() => notify("Session set up for Ahmed")}><Icon name="plus" size={16} /> New session</button>
+      </section>
+      <div className="player-detail-grid">
+        <section className="surface development-card"><div className="surface-head"><div><h2>Technique development</h2><p>Score trend across 18 sessions</p></div><select><option>Last 8 weeks</option></select></div>
+          <div className="chart-wrap detail-chart"><div className="chart-y"><span>90</span><span>80</span><span>70</span><span>60</span></div><svg viewBox="0 0 600 170" preserveAspectRatio="none"><g stroke="#e9ece9"><path d="M0 15H600M0 60H600M0 105H600M0 150H600" /></g><path d="M0 148 C60 141 90 124 145 130 S220 103 285 110 S365 75 425 82 S510 44 600 30" fill="none" stroke="#8da923" strokeWidth="3" vectorEffect="non-scaling-stroke" /></svg></div>
+        </section>
+        <section className="surface focus-card"><div className="surface-head"><div><h2>Current focus</h2><p>Coach-assigned priorities</p></div></div><div className="focus-item"><span className="focus-index">1</span><div><strong>Head position at impact</strong><p>Marker head-stability drill · 3× weekly</p><span>IN PROGRESS</span></div></div><div className="focus-item"><span className="focus-index">2</span><div><strong>Front-foot stride</strong><p>Stride marker drill · 2× weekly</p><span>IN PROGRESS</span></div></div><button onClick={() => notify("Development plan opened")}>Manage development plan <Icon name="chevron" size={14} /></button></section>
+      </div>
+      <section className="surface player-history"><div className="surface-head"><div><h2>Session history</h2><p>Ahmed’s recent analysis</p></div><button onClick={openAnalysis}>View all</button></div>
+        {sessionRows.filter(s => s.player === "Ahmed Raza").concat([{...sessionRows[0], shot: "Front-foot defence", date: "6 Mar 2025", score: 68},{...sessionRows[0], shot: "Straight drive", date: "27 Feb 2025", score: 66}]).map((s, i) => <button className="history-row" key={i} onClick={openAnalysis}><span className="shot-thumb"><Icon name="play" size={14} /></span><span><strong>{s.shot}</strong><small>{s.date} · Side-on · 60 fps</small></span><span className="quality-pill"><i />Passed</span><strong>{s.score}<small>/100</small></strong><Icon name="chevron" size={15} /></button>)}
+      </section>
+    </div>
+  );
+}
+
+function SettingsPage({ notify }: { notify: (s: string) => void }) {
+  const [section, setSection] = useState("Academy profile");
+  const [blur, setBlur] = useState(true);
+  return (
+    <div className="prototype-page">
+      <div className="list-heading"><div><span className="page-kicker">WORKSPACE</span><h1>Settings</h1><p>Manage your academy, members, capture preferences, and privacy.</p></div></div>
+      <div className="settings-layout">
+        <nav className="settings-nav">{["Academy profile", "Team members", "Capture & analysis", "Consent & privacy", "Notifications"].map(x => <button className={section === x ? "active" : ""} onClick={() => setSection(x)} key={x}>{x}<Icon name="chevron" size={14} /></button>)}</nav>
+        <section className="surface settings-panel">
+          <div><span className="page-kicker">{section.toUpperCase()}</span><h2>{section}</h2><p>{section === "Academy profile" ? "Update the details shown to your coaches, players, and parents." : "Configure this area for everyone in your academy workspace."}</p></div>
+          {section === "Academy profile" ? <>
+            <div className="academy-logo">NA<span>Change logo</span></div>
+            <div className="form-grid"><label>Academy name<input defaultValue="Northside Cricket Academy" /></label><label>Primary contact<input defaultValue="Coach Kamran" /></label><label>Contact email<input defaultValue="kamran@northside.academy" /></label><label>Time zone<select defaultValue="Pakistan"><option>Pakistan</option><option>United Kingdom</option></select></label><label className="full">Academy location<input defaultValue="Lahore, Pakistan" /></label></div>
+          </> : <>
+            <div className="setting-row"><div><strong>Face blurring</strong><p>Automatically blur faces in shared reports and exports.</p></div><button className={`switch ${blur ? "on" : ""}`} onClick={() => setBlur(!blur)}><i /></button></div>
+            <div className="setting-row"><div><strong>Require coach approval</strong><p>Reports must be reviewed before players can access them.</p></div><button className="switch on"><i /></button></div>
+            <div className="setting-row"><div><strong>Player-level consent tracking</strong><p>Prompt for guardian consent when adding players under 18.</p></div><button className="switch on"><i /></button></div>
+          </>}
+          <div className="settings-save"><button>Cancel</button><button onClick={() => notify("Settings saved successfully")}>Save changes</button></div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
 function App() {
-  const [activeNav, setActiveNav] = useState("Sessions");
+  const [activeNav, setActiveNav] = useState("Home");
+  const [subView, setSubView] = useState("list");
   const [phase, setPhase] = useState(3);
   const [playing, setPlaying] = useState(false);
   const [metric, setMetric] = useState(0);
   const [toast, setToast] = useState("");
+  const [newSessionOpen, setNewSessionOpen] = useState(false);
 
   const notify = (message: string) => {
     setToast(message);
@@ -112,13 +310,13 @@ function App() {
           {[
             ["Home", "home"], ["Players", "players"], ["Sessions", "sessions"], ["Reports", "reports"],
           ].map(([label, icon]) => (
-            <button key={label} className={activeNav === label ? "active" : ""} onClick={() => setActiveNav(label)}>
+            <button key={label} className={activeNav === label ? "active" : ""} onClick={() => { setActiveNav(label); setSubView("list"); window.scrollTo(0, 0); }}>
               <Icon name={icon as IconName} /> <span>{label}</span>
             </button>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button onClick={() => notify("Settings opened")}><Icon name="settings" /><span>Settings</span></button>
+          <button className={activeNav === "Settings" ? "active" : ""} onClick={() => { setActiveNav("Settings"); setSubView("list"); }}><Icon name="settings" /><span>Settings</span></button>
           <div className="coach-card">
             <div className="avatar">AK</div>
             <div><strong>Coach Kamran</strong><span>Northside Academy</span></div>
@@ -133,11 +331,33 @@ function App() {
           <label className="search"><Icon name="search" size={18} /><input aria-label="Search players or sessions" placeholder="Search players or sessions" /></label>
           <div className="top-actions">
             <button className="icon-button" aria-label="Notifications"><Icon name="bell" size={19} /><i /></button>
-            <button className="new-session" onClick={() => notify("New session ready to record")}><Icon name="plus" size={18} /> New session</button>
+            <button className="new-session" onClick={() => setNewSessionOpen(true)}><Icon name="plus" size={18} /> New session</button>
           </div>
         </header>
 
         <div className="content">
+          {activeNav === "Home" ? (
+            <DashboardPage
+              openSession={() => { setActiveNav("Sessions"); setSubView("list"); }}
+              openPlayer={() => { setActiveNav("Players"); setSubView("player"); }}
+              notify={notify}
+            />
+          ) : activeNav === "Players" && subView === "player" ? (
+            <PlayerDetail
+              back={() => setSubView("list")}
+              openAnalysis={() => { setActiveNav("Sessions"); setSubView("analysis"); window.scrollTo(0, 0); }}
+              notify={notify}
+            />
+          ) : activeNav === "Players" ? (
+            <PlayersPage openPlayer={() => { setSubView("player"); window.scrollTo(0, 0); }} notify={notify} />
+          ) : activeNav === "Sessions" && subView !== "analysis" ? (
+            <SessionsPage openAnalysis={() => { setSubView("analysis"); window.scrollTo(0, 0); }} notify={notify} />
+          ) : activeNav === "Reports" ? (
+            <ReportsPage notify={notify} />
+          ) : activeNav === "Settings" ? (
+            <SettingsPage notify={notify} />
+          ) : (
+          <>
           <div className="breadcrumbs"><span>Sessions</span><Icon name="chevron" size={14} /><span>Ahmed Raza</span><Icon name="chevron" size={14} /><strong>Cover drive analysis</strong></div>
 
           <section className="page-heading">
@@ -230,8 +450,22 @@ function App() {
               </article>
             </div>
           </section>
+          </>
+          )}
         </div>
       </main>
+      {newSessionOpen && (
+        <div className="modal-backdrop" onMouseDown={() => setNewSessionOpen(false)}>
+          <section className="new-session-modal" onMouseDown={(e) => e.stopPropagation()}>
+            <div className="modal-head"><div><span className="page-kicker">NEW ANALYSIS</span><h2>Start a new session</h2><p>Choose a player and upload or record their shot.</p></div><button onClick={() => setNewSessionOpen(false)}>×</button></div>
+            <label>Player<select defaultValue=""><option value="" disabled>Select a player</option>{players.map(p => <option key={p.name}>{p.name}</option>)}</select></label>
+            <label>Shot type<select><option>Auto-detect shot type</option><option>Cover drive</option><option>Straight drive</option><option>Defence</option><option>Pull shot</option><option>Square cut</option></select></label>
+            <button className="upload-zone" onClick={() => notify("Video picker opened")}><span><Icon name="plus" size={23} /></span><strong>Upload a batting clip</strong><p>MP4 or MOV · Up to 60 seconds · 30 or 60 fps</p></button>
+            <div className="capture-guidance"><Icon name="info" size={17} /><p><strong>For best results</strong>Position the phone side-on, keep the full batter visible, and use a stable surface.</p></div>
+            <div className="modal-actions"><button onClick={() => setNewSessionOpen(false)}>Cancel</button><button onClick={() => { setNewSessionOpen(false); setActiveNav("Sessions"); setSubView("list"); notify("Video added to the processing queue"); }}>Continue to quality check</button></div>
+          </section>
+        </div>
+      )}
       {toast && <div className="toast"><Icon name="check" size={16} />{toast}</div>}
     </div>
   );
